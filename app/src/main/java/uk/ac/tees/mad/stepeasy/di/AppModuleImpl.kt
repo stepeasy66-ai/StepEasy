@@ -7,7 +7,12 @@ import com.google.firebase.firestore.FirebaseFirestore
 import uk.ac.tees.mad.stepeasy.data.local.StepDatabase
 import uk.ac.tees.mad.stepeasy.data.local.StepsDao
 import uk.ac.tees.mad.stepeasy.data.repository.AuthRepositoryImpl
+import uk.ac.tees.mad.stepeasy.data.repository.StepRepositoryImpl
+import uk.ac.tees.mad.stepeasy.data.repository.StepServiceController
+import uk.ac.tees.mad.stepeasy.data.repository.StepTrackingRepositoryImpl
 import uk.ac.tees.mad.stepeasy.domain.repository.AuthRepository
+import uk.ac.tees.mad.stepeasy.domain.repository.StepRepository
+import uk.ac.tees.mad.stepeasy.domain.repository.StepTrackingRepository
 import uk.ac.tees.mad.stepeasy.utils.PreferenceManager
 
 class AppModuleImpl(private val context : Context) : AppModule {
@@ -38,5 +43,17 @@ class AppModuleImpl(private val context : Context) : AppModule {
 
     override val stepsDao: StepsDao by lazy {
         db.getStepDao()
+    }
+
+    override val stepRepository: StepRepository by lazy {
+        StepRepositoryImpl(stepsDao = stepsDao)
+    }
+
+    override val stepServiceController: StepServiceController by lazy {
+        StepServiceController(context = context)
+    }
+
+    override val stepTrackingRepository: StepTrackingRepository by lazy {
+        StepTrackingRepositoryImpl(stepServiceController = stepServiceController)
     }
 }
