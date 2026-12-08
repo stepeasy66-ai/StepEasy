@@ -157,7 +157,7 @@ fun SignUpScreenContent(
                 }
 
                 Text(
-                    text = "Already have an account? Sign In",
+                    text = "already have account ? signup",
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable {

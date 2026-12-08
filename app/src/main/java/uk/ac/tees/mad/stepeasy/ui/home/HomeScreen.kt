@@ -10,14 +10,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -39,56 +36,38 @@ fun HomeScreen(
                 stepTrackingRepository = StepEasyApplication.appModule.stepTrackingRepository
             )
         }
-    ),
-    onNavigateToSettings: () -> Unit = {}
+    )
 ) {
     val step by viewModel.steps.collectAsStateWithLifecycle()
     val isTracking by viewModel.isTracking.collectAsStateWithLifecycle()
     val uiState by viewModel.homeUiState.collectAsStateWithLifecycle()
 
     HomeScreenContent(
-        onStartClick = viewModel::onButtonClick,
-        onSettingsClick = onNavigateToSettings,
-        step = step,
-        uiState = uiState,
-        isTracking = isTracking
-    )
+        onStartClick = viewModel::onButtonClick ,
+        step = step ,
+        uiState = uiState ,
+        isTracking = isTracking)
 }
+
 
 @Composable
 fun HomeScreenContent(
     onStartClick: () -> Unit,
-    onSettingsClick: () -> Unit = {},
-    step: Int,
-    uiState: HomeUiState,
+    step: Int ,
+    uiState: HomeUiState ,
     isTracking: Boolean
 ){
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = Dimens.paddingLarge),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
+    Column (modifier = Modifier.fillMaxSize().padding(horizontal = Dimens.paddingLarge) ,
+        horizontalAlignment = Alignment.CenterHorizontally){
         Spacer(Modifier.height(Dimens.paddingSmall))
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
+        Row(modifier = Modifier.fillMaxWidth()) {
             if (isTracking) {
-                Button(onClick = {}) {
-                    Text(text = "Active")
+                Button({}) {
+                    Text(
+                        text = "Active"
+                    )
                 }
-            } else {
-                Spacer(Modifier.weight(1f))
-            }
-
-            IconButton(onClick = onSettingsClick) {
-                Icon(
-                    imageVector = Icons.Default.Settings,
-                    contentDescription = "Settings"
-                )
             }
         }
         Spacer(Modifier.height(Dimens.paddingSmall))
@@ -98,8 +77,8 @@ fun HomeScreenContent(
         Button(
             onClick = onStartClick,
             modifier = Modifier.fillMaxWidth(),
-        ) {
-           when {
+        ){
+           when{
                isTracking -> Text(text = "Stop & Save")
                else -> Text(text = "Start Tracking")
            }
@@ -107,17 +86,20 @@ fun HomeScreenContent(
     }
 }
 
+
 @Composable
 fun StepCircularProgress(
     steps: Int,
     goal: Int = 10000
 ) {
+
     val progress = (steps.toFloat() / goal).coerceIn(0f, 1f)
 
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier.size(220.dp)
     ) {
+
         CircularProgressIndicator(
             progress = progress,
             strokeWidth = 12.dp,
@@ -127,6 +109,7 @@ fun StepCircularProgress(
         )
 
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
+
             Text(
                 text = "$steps",
                 style = MaterialTheme.typography.displayLarge
@@ -146,14 +129,14 @@ fun StepCircularProgress(
     }
 }
 
+
 @Composable
 @Preview(showBackground = true)
-fun HomeScreenPreview() {
+fun HomeScreenPreview(){
     HomeScreenContent(
-        onStartClick = {},
-        onSettingsClick = {},
-        step = 0,
-        uiState = HomeUiState(),
+        onStartClick = {} ,
+        step = 0 ,
+        uiState = HomeUiState() ,
         isTracking = true
     )
 }

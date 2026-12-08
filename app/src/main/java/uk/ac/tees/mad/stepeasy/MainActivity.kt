@@ -7,10 +7,11 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.navigation.compose.rememberNavController
-import uk.ac.tees.mad.stepeasy.navigation.AppNavigationHost
-import uk.ac.tees.mad.stepeasy.navigation.NavigationRoutes
+import androidx.compose.ui.tooling.preview.Preview
+import uk.ac.tees.mad.stepeasy.ui.splash.SplashScreenContent
 import uk.ac.tees.mad.stepeasy.ui.theme.StepEasyTheme
 
 class MainActivity : ComponentActivity() {
@@ -19,14 +20,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             StepEasyTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    val navController = rememberNavController()
-                    AppNavigationHost(
-                        startDestination = NavigationRoutes.Splash.route,
-                        navController = navController,
-                        modifier = Modifier.padding(innerPadding)
-                    )
-                }
+
             }
         }
     }

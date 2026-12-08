@@ -1,161 +1,135 @@
 package uk.ac.tees.mad.stepeasy.foreground_service
 
 import android.app.Notification
-import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
-import android.hardware.Sensor
-import android.hardware.SensorEvent
-import android.hardware.SensorEventListener
-import android.hardware.SensorManager
-import android.os.Build
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
-import uk.ac.tees.mad.StepEasyApplication
-import uk.ac.tees.mad.stepeasy.data.local.StepsEntity
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
+import uk.ac.tees.mad.stepeasy.MainActivity
+import uk.ac.tees.mad.stepeasy.R
+import uk.ac.tees.mad.stepeasy.data.repository.StepRepositoryInternal
 
-class StepTrackerService : Service(), SensorEventListener {
+class StepTrackerService (): Service() {
+    private val serviceScope = CoroutineScope(Dispatchers.Default + Job())
+    private lateinit var notificationManager: NotificationManager
+    private lateinit var stepTrackerManager : StepTrackerManager
+    private var stepJob: Job? = null
 
-    private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    private lateinit var sensorManager: SensorManager
-    private var stepCounterSensor: Sensor? = null
-    private var stepDetectorSensor: Sensor? = null
-    private var initialStepCount: Float = -1f
+    companion object {
+        const val NOTIFICATION_ID = 1
+        const val CHANNEL_ID = "counter_channel"
+    }
 
     override fun onCreate() {
         super.onCreate()
-        sensorManager = getSystemService(Context.SENSOR_SERVICE) as SensorManager
-        stepCounterSensor = sensorManager.getDefaultSensor(Sensor.TYPE_STEP_COUNTER)
-        stepDetectorSensor = sensorManager.getDefaultSensor(Sensor.TYPE_STEP_DETECTOR)
+        stepTrackerManager = StepTrackerManager(this)
+        notificationManager =
+            getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+    }
+
+    override fun onBind(intent: Intent?): IBinder? {
+       return null
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        when (intent?.action) {
-            ACTION_START -> startTracking()
-            ACTION_STOP -> stopTracking()
-            ACTION_SAVE -> saveStepsAndStop()
+
+        when(intent?.action){
+            "start" -> start()
+            "stop" -> stop()
+            "save" -> save()
         }
-        return START_STICKY
+
+
+        return super.onStartCommand(intent, flags, startId)
     }
 
-    private fun startTracking() {
-        createNotificationChannel()
-        val notification = createNotification(_steps.value)
-        startForeground(NOTIFICATION_ID, notification)
 
-        _isTracking.value = true
-        initialStepCount = -1f
-
-        stepCounterSensor?.let {
-            sensorManager.registerListener(this, it, SensorManager.SENSOR_DELAY_UI)
-        }
-        if (stepCounterSensor == null) {
-            stepDetectorSensor?.let {
-                sensorManager.registerListener(this, it, SensorManager.SENSOR_DELAY_UI)
+    private fun start() {
+        if (stepJob != null) return
+        startForeground(NOTIFICATION_ID, buildNotification(0))
+        StepRepositoryInternal.setTrackingState(true)
+        stepTrackerManager.start()
+        stepJob = serviceScope.launch {
+            stepTrackerManager.steps.collect { steps ->
+                StepRepositoryInternal.updateSteps(steps)
+                notificationManager.notify(
+                    NOTIFICATION_ID,
+                    buildNotification(steps)
+                )
             }
         }
     }
 
-    private fun stopTracking() {
-        sensorManager.unregisterListener(this)
-        _isTracking.value = false
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            stopForeground(STOP_FOREGROUND_REMOVE)
-        } else {
-            @Suppress("DEPRECATION")
-            stopForeground(true)
-        }
+
+    private fun stop() {
+        stepJob?.cancel()
+        stepJob = null
+        stepTrackerManager.stop()
+        StepRepositoryInternal.updateSteps(0)
+        stopForeground(true)
+        StepRepositoryInternal.setTrackingState(false)
         stopSelf()
     }
 
-    private fun saveStepsAndStop() {
-        val currentSteps = _steps.value
-        if (currentSteps > 0) {
-            val dateString = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())
-            serviceScope.launch {
-                StepEasyApplication.appModule.stepRepository.insertNewSteps(
-                    StepsEntity(numOfSteps = currentSteps, date = dateString)
-                )
-                _steps.value = 0
-            }
-        }
-        stopTracking()
+    private fun save() {
+        StepRepositoryInternal.triggerSave()
+        StepRepositoryInternal.setTrackingState(false)
+        stop()
     }
 
-    override fun onSensorChanged(event: SensorEvent?) {
-        event ?: return
-        if (event.sensor.type == Sensor.TYPE_STEP_COUNTER) {
-            val totalSteps = event.values[0]
-            if (initialStepCount < 0) {
-                initialStepCount = totalSteps
-            }
-            val stepDifference = (totalSteps - initialStepCount).toInt()
-            if (stepDifference >= 0) {
-                _steps.value = stepDifference
-                updateNotification(stepDifference)
-            }
-        } else if (event.sensor.type == Sensor.TYPE_STEP_DETECTOR) {
-            if (event.values[0] == 1.0f) {
-                _steps.value += 1
-                updateNotification(_steps.value)
-            }
+
+    private fun buildNotification(stepCount: Int): Notification {
+
+        val openIntent = Intent(this, MainActivity::class.java)
+        val openPendingIntent = PendingIntent.getActivity(
+            this, 0, openIntent, PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val stopIntent = Intent(this, StepTrackerService::class.java).apply {
+            action = "stop"
         }
-    }
 
-    override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
+        val stopPendingIntent = PendingIntent.getService(
+            this, 1, stopIntent, PendingIntent.FLAG_IMMUTABLE
+        )
 
-    override fun onBind(intent: Intent?): IBinder? = null
+        val savePendingIntent = PendingIntent.getService(
+            this ,
+            2 ,
+            Intent(
+                this ,
+                StepTrackerService::class.java
+            ).apply {
+                action = "save"
+            } ,
+            PendingIntent.FLAG_IMMUTABLE
+        )
 
-    private fun createNotificationChannel() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = NotificationChannel(
-                CHANNEL_ID,
-                "Step Tracker Service",
-                NotificationManager.IMPORTANCE_LOW
-            )
-            val manager = getSystemService(NotificationManager::class.java)
-            manager?.createNotificationChannel(channel)
-        }
-    }
-
-    private fun createNotification(stepCount: Int): Notification {
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("Step Easy")
-            .setContentText("Tracking steps: $stepCount")
-            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setSmallIcon(R.drawable.baseline_notifications_active_24)
+            .setContentTitle("Step Counter")
+            .setContentText("Steps: $stepCount")
+            .setContentIntent(openPendingIntent)
+            .addAction(R.drawable.baseline_stop_circle_24, "Stop", stopPendingIntent)
+            .addAction(R.drawable.outline_save_24 , "Save" ,savePendingIntent)
             .setOngoing(true)
+            .setAutoCancel(false)
+            .setOnlyAlertOnce(true)
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setCategory(NotificationCompat.CATEGORY_SERVICE)
             .build()
     }
 
-    private fun updateNotification(stepCount: Int) {
-        val notification = createNotification(stepCount)
-        val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        manager.notify(NOTIFICATION_ID, notification)
-    }
-
-    companion object {
-        const val ACTION_START = "start"
-        const val ACTION_STOP = "stop"
-        const val ACTION_SAVE = "save"
-        private const val CHANNEL_ID = "step_tracker_channel"
-        private const val NOTIFICATION_ID = 1001
-
-        private val _steps = MutableStateFlow(0)
-        val steps: StateFlow<Int> = _steps.asStateFlow()
-
-        private val _isTracking = MutableStateFlow(false)
-        val isTracking: StateFlow<Boolean> = _isTracking.asStateFlow()
+    override fun onDestroy() {
+        super.onDestroy()
+        serviceScope.cancel()
     }
 }
