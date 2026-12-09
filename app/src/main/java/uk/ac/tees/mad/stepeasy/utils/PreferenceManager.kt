@@ -41,7 +41,7 @@ class PreferenceManager(private val context : Context) {
         }
     }
 
-    fun getLasLogin(): Long{
+    fun getLasLogin():Long{
         return sharedPreferences.getLong(KEY_LAST_LOGIN , 0)
     }
 

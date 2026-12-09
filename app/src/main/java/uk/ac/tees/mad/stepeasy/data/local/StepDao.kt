@@ -1,6 +1,5 @@
 package uk.ac.tees.mad.stepeasy.data.local
 
-import androidx.compose.ui.layout.ContentScale
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
@@ -14,4 +13,7 @@ interface StepsDao{
 
     @Query("SELECT * FROM step_table")
     fun fetchStepList(): Flow<List<StepsEntity>>
+
+    @Query("DELETE FROM step_table")
+    suspend fun deleteAllSteps()
 }

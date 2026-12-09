@@ -4,7 +4,10 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import uk.ac.tees.mad.stepeasy.data.local.StepDatabase
 import uk.ac.tees.mad.stepeasy.data.local.StepsDao
+import uk.ac.tees.mad.stepeasy.data.repository.StepServiceController
 import uk.ac.tees.mad.stepeasy.domain.repository.AuthRepository
+import uk.ac.tees.mad.stepeasy.domain.repository.StepRepository
+import uk.ac.tees.mad.stepeasy.domain.repository.StepTrackingRepository
 import uk.ac.tees.mad.stepeasy.utils.PreferenceManager
 
 interface AppModule {
@@ -16,4 +19,7 @@ interface AppModule {
     val db : StepDatabase
 
     val stepsDao : StepsDao
+    val stepRepository : StepRepository
+    val controller : StepServiceController
+    val stepTrackingRepository : StepTrackingRepository
 }
