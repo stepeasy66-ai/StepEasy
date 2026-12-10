@@ -41,7 +41,8 @@ fun SignUpScreen(
     viewModel: SignUpViewModel = viewModel<SignUpViewModel>(
         factory = viewModelFactory {
             SignUpViewModel(
-                authRepository = StepEasyApplication.appModule.authRepository
+                authRepository = StepEasyApplication.appModule.authRepository ,
+                stepRepository = StepEasyApplication.appModule.stepRepository
             )
         }
     ) ,

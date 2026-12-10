@@ -1,5 +1,6 @@
 package uk.ac.tees.mad.stepeasy.domain.repository
 
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 
 interface StepTrackingRepository {
@@ -8,4 +9,5 @@ interface StepTrackingRepository {
     fun startTracking()
     fun stopTracking()
     fun saveSteps()
+    fun getTodaySteps(): Flow<Int?>
 }

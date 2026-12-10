@@ -7,9 +7,12 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import uk.ac.tees.mad.stepeasy.domain.repository.AuthRepository
+import uk.ac.tees.mad.stepeasy.domain.repository.StepRepository
 import uk.ac.tees.mad.stepeasy.utils.mapAuthError
 
-class SignInViewModel(private val authRepository: AuthRepository) : ViewModel() {
+class SignInViewModel(private val authRepository: AuthRepository ,
+    private val stepRepository: StepRepository
+) : ViewModel() {
 
     private val _signInUiState = MutableStateFlow(SignInUiState())
     val signInUiState = _signInUiState.asStateFlow()
@@ -53,6 +56,7 @@ class SignInViewModel(private val authRepository: AuthRepository) : ViewModel() 
                     }
                 }
                 .onSuccess {
+                    stepRepository.loadOnLogin()
                     _signInUiState.update {
                         it.copy(
                             isLoading = false,

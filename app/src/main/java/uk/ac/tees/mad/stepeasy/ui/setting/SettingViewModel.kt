@@ -69,6 +69,7 @@ class SettingViewModel(private val preferenceManager: PreferenceManager ,
                     }
                 }
                 .onSuccess {
+                    stepRepository.clearOnLogout()
                     _settingUiState.update {
                         it.copy(
                             isLoading = false ,

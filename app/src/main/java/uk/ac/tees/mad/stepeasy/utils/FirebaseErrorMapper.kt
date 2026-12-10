@@ -15,3 +15,8 @@ fun mapAuthError(error : Throwable): String{
     }
 }
 
+
+fun getStartOfLast7Days(): Long {
+    return System.currentTimeMillis() - (6 * 24 * 60 * 60 * 1000)
+}
+

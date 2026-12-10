@@ -43,7 +43,8 @@ fun LoginScreen(
     viewModel: SignInViewModel = viewModel<SignInViewModel>(
         factory = viewModelFactory {
             SignInViewModel(
-                authRepository = StepEasyApplication.appModule.authRepository
+                authRepository = StepEasyApplication.appModule.authRepository,
+                stepRepository = StepEasyApplication.appModule.stepRepository,
             )
         }
     ) ,

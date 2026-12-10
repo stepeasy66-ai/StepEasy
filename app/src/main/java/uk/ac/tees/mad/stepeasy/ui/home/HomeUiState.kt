@@ -2,5 +2,5 @@ package uk.ac.tees.mad.stepeasy.ui.home
 
 data class HomeUiState(
     val isRunning : Boolean = false ,
-    val steps : Int = 0 ,
+    val todaySteps : Int = 0 ,
 )

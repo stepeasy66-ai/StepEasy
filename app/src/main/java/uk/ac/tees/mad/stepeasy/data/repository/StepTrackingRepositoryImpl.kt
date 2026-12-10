@@ -1,9 +1,11 @@
 package uk.ac.tees.mad.stepeasy.data.repository
 
 import android.os.Build
+import android.util.Log
 import androidx.annotation.RequiresApi
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import uk.ac.tees.mad.stepeasy.data.local.StepsEntity
@@ -23,6 +25,7 @@ class StepTrackingRepositoryImpl(
             StepRepositoryInternal.saveTrigger.collect { shouldSave ->
                 if (shouldSave) {
                     val steps = StepRepositoryInternal.getCurrentSteps()
+                    Log.d("StepTrackingRepositoryImpl", "Saving steps: $steps")
                     stepRepository.insertNewSteps(createEntity(steps))
                     StepRepositoryInternal.resetSaveTrigger()
                 }
@@ -47,10 +50,16 @@ class StepTrackingRepositoryImpl(
     override fun saveSteps() {
         controller.save()
     }
+
+    override fun getTodaySteps(): Flow<Int?> {
+        return stepRepository.getTodayStep()
+    }
+
+
 }
 
 fun createEntity(step :Int): StepsEntity =
     StepsEntity(
-    numOfSteps = step ,
-    date = "23.2.2026"
+    numOfSteps = step  ,
+        timestamp = System.currentTimeMillis()
     )

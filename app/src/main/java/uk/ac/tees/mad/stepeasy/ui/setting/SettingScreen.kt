@@ -20,6 +20,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -75,7 +76,7 @@ fun SettingScreenContent(
     onResetCLick :()-> Unit ,
 ){
     Column (
-        modifier = Modifier.fillMaxSize() ,
+        modifier = Modifier.fillMaxSize().padding(top = Dimens.paddingSmall) ,
         verticalArrangement = Arrangement.spacedBy(Dimens.paddingSmall)
     ){
         ProfileCard(
@@ -124,7 +125,14 @@ fun ResetCard(modifier: Modifier = Modifier ,
         label = ""
     )
 
-    Card (modifier = modifier.fillMaxWidth().padding(horizontal = Dimens.paddingLarge)){
+    Card (modifier = modifier.fillMaxWidth().padding(horizontal = Dimens.paddingLarge) ,
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = Dimens.elevationSmall
+        ) ,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface
+        ) ,
+        shape = MaterialTheme.shapes.medium){
         Row(modifier = Modifier.fillMaxWidth().padding(Dimens.paddingSmall) ,
             verticalAlignment = Alignment.CenterVertically){
             Box(modifier = Modifier.size(48.dp)){
@@ -149,7 +157,14 @@ fun ResetCard(modifier: Modifier = Modifier ,
 fun ProfileCard(modifier: Modifier = Modifier ,
                 userEmail : String ,
                 lastLogin : String){
-    Card(modifier = modifier.fillMaxWidth().padding(horizontal = Dimens.paddingLarge)) {
+    Card(modifier = modifier.fillMaxWidth().padding(horizontal = Dimens.paddingLarge) ,
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = Dimens.elevationSmall
+        ) ,
+        shape = MaterialTheme.shapes.medium,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface
+        )) {
         Row (modifier = Modifier.fillMaxWidth().padding(Dimens.paddingSmall) ,
             verticalAlignment = Alignment.CenterVertically){
             Box(modifier = Modifier.size(48.dp) ,

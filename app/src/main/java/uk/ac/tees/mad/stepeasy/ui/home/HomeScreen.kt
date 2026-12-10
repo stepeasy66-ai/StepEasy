@@ -71,9 +71,8 @@ fun HomeScreenContent(
             }
         }
         Spacer(Modifier.height(Dimens.paddingSmall))
-        StepCircularProgress(steps = step)
+        StepCircularProgress(steps = uiState.todaySteps + step)
         Spacer(Modifier.height(Dimens.spaceMedium))
-
         Button(
             onClick = onStartClick,
             modifier = Modifier.fillMaxWidth(),
