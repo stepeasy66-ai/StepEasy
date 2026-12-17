@@ -16,6 +16,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -27,9 +28,11 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import uk.ac.tees.mad.StepEasyApplication
 import uk.ac.tees.mad.stepeasy.di.viewModelFactory
 import uk.ac.tees.mad.stepeasy.ui.theme.Dimens
+import uk.ac.tees.mad.stepeasy.ui.setting.SettingViewModel
 
 @Composable
 fun HomeScreen(
+    onNavigateToLogin: () -> Unit,
     viewModel: HomeViewModel = viewModel<HomeViewModel>(
         factory = viewModelFactory {
             HomeViewModel(
@@ -38,15 +41,34 @@ fun HomeScreen(
         }
     )
 ) {
+    val settingViewModel: SettingViewModel = viewModel(
+        factory = viewModelFactory {
+            SettingViewModel(
+                authRepository = StepEasyApplication.appModule.authRepository,
+                preferenceManager = StepEasyApplication.appModule.preferenceManager,
+                stepRepository = StepEasyApplication.appModule.stepRepository
+            )
+        }
+    )
+    val settingState by settingViewModel.settingUiState.collectAsStateWithLifecycle()
     val step by viewModel.steps.collectAsStateWithLifecycle()
     val isTracking by viewModel.isTracking.collectAsStateWithLifecycle()
     val uiState by viewModel.homeUiState.collectAsStateWithLifecycle()
 
+    LaunchedEffect(settingState.isSignOutSuccess) {
+        if (settingState.isSignOutSuccess) {
+            onNavigateToLogin()
+        }
+    }
+
     HomeScreenContent(
-        onStartClick = viewModel::onButtonClick ,
-        step = step ,
-        uiState = uiState ,
-        isTracking = isTracking)
+        onStartClick = viewModel::onButtonClick,
+        onResetClick = settingViewModel::onResetClick,
+        onSignOutClick = settingViewModel::onLogoutClick,
+        step = step,
+        uiState = uiState,
+        isTracking = isTracking
+    )
 }
 
 
@@ -55,7 +77,9 @@ fun HomeScreenContent(
     onStartClick: () -> Unit,
     step: Int ,
     uiState: HomeUiState ,
-    isTracking: Boolean
+    isTracking: Boolean,
+    onResetClick: () -> Unit,
+    onSignOutClick: () -> Unit
 ){
     Column (modifier = Modifier.fillMaxSize().padding(horizontal = Dimens.paddingLarge) ,
         horizontalAlignment = Alignment.CenterHorizontally){
@@ -81,6 +105,14 @@ fun HomeScreenContent(
                isTracking -> Text(text = "Stop & Save")
                else -> Text(text = "Start Tracking")
            }
+        }
+
+        Spacer(Modifier.height(Dimens.spaceMedium))
+        TextButton(onClick = onResetClick) {
+            Text(text = "Reset History")
+        }
+        TextButton(onClick = onSignOutClick) {
+            Text(text = "Sign Out")
         }
     }
 }
@@ -136,6 +168,8 @@ fun HomeScreenPreview(){
         onStartClick = {} ,
         step = 0 ,
         uiState = HomeUiState() ,
-        isTracking = true
+        isTracking = true,
+        onResetClick = {},
+        onSignOutClick = {}
     )
 }
